@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transformasi Semester 4: Satu Langkah Lebih Baik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Lora', 'serif'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              900: '#0f172a',
+              950: '#080d1a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar for clean dark UI */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Smooth checkbox transition */
+    .checkbox-custom:checked {
+      background-color: #10b981;
+      border-color: #10b981;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200 pb-16">
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+
+    <!-- 1. Header / Ringkasan Progres -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl mb-8 backdrop-blur-sm">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold tracking-wider uppercase mb-3">
+            <i class="fa-solid fa-seedling"></i>
+            <span>Progres Bertahap</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
+            Transformasi Semester 4: <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">Satu Langkah Lebih Baik</span>
+          </h1>
+          <p class="text-slate-400 text-sm sm:text-base mt-2">
+            Tidak perlu langsung sempurna. Fokus pada konsistensi kecil setiap hari.
+          </p>
+        </div>
+
+        <!-- Reset Controls -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openResetModal('daily')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-rotate-right text-amber-400"></i>
+            Reset Hari Ini
+          </button>
+          <button onclick="openResetModal('weekly')" class="px-4 py-2.5 rounded-xl bg-slate-800/60 hover:bg-rose-950/60 text-slate-300 hover:text-rose-300 text-xs sm:text-sm font-medium border border-slate-700 hover:border-rose-800/60 transition flex items-center gap-2 cursor-pointer">
+            <i class="fa-solid fa-trash-can"></i>
+            Reset Mingguan
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar Section -->
+      <div class="bg-slate-950/70 rounded-2xl p-4 sm:p-5 border border-slate-800/80">
+        <div class="flex flex-wrap items-end justify-between gap-2 mb-2.5">
+          <div>
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Progres Hari Ini (<span id="current-day-label" class="text-amber-400 font-semibold">Senin</span>)</span>
+            <p class="text-sm text-slate-300 mt-0.5">
+              <span id="completed-count" class="font-bold text-white">0</span> dari <span id="total-count" class="font-bold text-white">0</span> target selesai
+            </p>
+          </div>
+          <div class="text-right">
+            <span id="progress-percentage" class="text-2xl sm:text-3xl font-bold text-emerald-400">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-3.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+        </div>
+        <p id="progress-message" class="text-xs text-slate-400 mt-2.5 italic">
+          Mulai dari satu centang kecil. Aturan 2 menit akan membantumu bergerak.
+        </p>
+      </div>
+    </header>
+
+    <!-- Main Grid Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Left Column: Habit Tracker & Reflections -->
+      <div class="lg:col-span-5 flex flex-col gap-8">
+
+        <!-- 2. Tracker Kebiasaan Harian (5 Pilar Utama) -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl">
+          <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <i class="fa-solid fa-layer-group"></i>
+              </span>
+              5 Pilar Kebiasaan Harian
+            </h2>
+            <span class="text-xs font-medium text-slate-400 bg-slate-800 px-2.5 py-1 rounded-full">Harian</span>
+          </div>
+
+          <div class="space-y-3" id="habit-list">
+            <!-- Habits rendered via JS -->
+          </div>
+
+          <!-- Special Widget: Kurangi Rokok Counter -->
+          <div class="mt-4 bg-slate-950/70 border border-slate-800 rounded-2xl p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                  <i class="fa-solid fa-smoking"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-white">Pantau Rokok Hari Ini</h3>
+                  <p class="text-xs text-slate-400">Target: kurangi perlahan</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="updateSmokeCount(-1)" aria-label="Kurangi batang rokok" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-emerald-600 text-white font-bold flex items-center justify-center transition cursor-pointer border border-slate-700">
+                  <i class="fa-solid fa-minus text-xs"></i>
+                </button>
+                <div class="w-12 text-center">
+                  <span id="smoke-count" class="text-xl font-bold text-amber-400">0</span>
+                  <span class="block text-[10px] text-slate-500 -mt-1">batang</span>
+                </div>
+                <button onclick="updateSmokeCount(1)" aria-label="Tambah batang rokok" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600 text-white font-bold flex items-center justify-center transition cursor-pointer border border-slate-700">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-800/80">
+              <span class="text-slate-400">Status: <span id="smoke-status" class="font-medium text-emerald-400">Luar biasa! Belum merokok.</span></span>
+              <span class="text-slate-500">Hemat: <span id="smoke-saved" class="text-slate-300">Rp0</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Kalimat Perenungan & Aturan 2 Menit -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl flex flex-col gap-5">
+          <!-- Quote Card -->
+          <div class="relative overflow-hidden bg-gradient-to-br from-indigo-950/60 via-slate-900 to-emerald-950/40 border border-indigo-500/20 rounded-2xl p-6">
+            <i class="fa-solid fa-quote-left text-4xl text-indigo-500/15 absolute top-3 left-4"></i>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-amber-400 mb-3 relative z-10">Kalimat Perenungan</p>
+            <blockquote id="quote-text" class="font-serif italic text-slate-100 text-lg leading-relaxed relative z-10 mb-5">
+              "Perubahan besar tidak lahir dari motivasi sesaat, melainkan dari disiplin kecil yang diulang saat malas datang."
+            </blockquote>
+            <div class="flex items-center justify-between relative z-10">
+              <span id="quote-counter" class="text-xs text-slate-400">1 / 7</span>
+              <button onclick="nextQuote()" class="px-4 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-semibold transition flex items-center gap-2 cursor-pointer">
+                <span>Kutipan Berikutnya</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tips Aturan 2 Menit -->
+          <div class="bg-emerald-950/30 border border-emerald-500/20 rounded-2xl p-5">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i class="fa-solid fa-bolt"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-emerald-300 mb-1">Tips: Aturan 2 Menit</h3>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  Kalau terasa malas, <strong class="text-white">jangan targetkan selesai 1 jam</strong>. Cukup buka PDF matkul selama 2 menit, atau pakai sepatu olahraga saja. Bagian terberat adalah memulai—begitu bergerak, otak akan lebih mudah melanjutkan.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: Jadwal Teratur (Senin - Minggu) -->
+      <div class="lg:col-span-7">
+        <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl h-full flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
+                <i class="fa-solid fa-calendar-week"></i>
+              </span>
+              Jadwal Teratur Mingguan
+            </h2>
+            <span class="text-xs text-slate-400">Centang kegiatan yang sudah selesai</span>
+          </div>
+
+          <!-- Day Tabs -->
+          <div class="flex gap-2 overflow-x-auto pb-3 mb-4 border-b border-slate-800" id="day-tabs">
+            <!-- Tabs rendered via JS -->
+          </div>
+
+          <!-- Day Theme Badge -->
+          <div class="flex items-center justify-between mb-4 bg-slate-950/60 px-4 py-2.5 rounded-xl border border-slate-800/80">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="day-theme" class="text-xs sm:text-sm font-medium text-slate-300">Fokus Akademik & Kerja Seimbang</span>
+            </div>
+            <span id="day-progress-pill" class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">0/0</span>
+          </div>
+
+          <!-- Schedule List -->
+          <div class="space-y-3 flex-grow" id="schedule-list">
+            <!-- Schedule items rendered via JS -->
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-10 text-center text-xs text-slate-500">
+      Progres disimpan otomatis di perangkatmu (localStorage) agar tetap aman saat halaman di-refresh.
+    </footer>
+  </div>
+
+  <!-- Custom Confirmation Modal (No alert/confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl transform transition-all">
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center text-xl mb-4">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 id="modal-title" class="text-lg font-bold text-white mb-2">Konfirmasi Reset</h3>
+      <p id="modal-desc" class="text-sm text-slate-400 mb-6">Apakah kamu yakin ingin mereset progres?</p>
+      <div class="flex items-center justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-medium transition cursor-pointer">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition cursor-pointer">
+          Ya, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 translate-y-20 opacity-0 transition-all duration-300 bg-slate-800 border border-emerald-500/40 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toast-message">Berhasil disimpan!</span>
+  </div>
+
+  <script>
+    // --- DATA KONFIGURASI ---
+    const DAYS = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    const HABITS = [
+      {
+        id: 'subuh',
+        title: 'Bangun Subuh & Persiapan Pagi',
+        desc: 'Mulai hari jam 04.30 tanpa menunda alarm.',
+        icon: 'fa-sun',
+        color: 'text-amber-400 bg-amber-500/10'
+      },
+      {
+        id: 'olahraga',
+        title: 'Olahraga Ringan (15 Menit)',
+        desc: 'Peregangan, push-up ringan, atau jalan kaki.',
+        icon: 'fa-person-running',
+        color: 'text-emerald-400 bg-emerald-500/10'
+      },
+      {
+        id: 'rokok',
+        title: 'Kurangi / Tahan Rokok',
+        desc: 'Tunda 15 menit saat ingin merokok & minum air.',
+        icon: 'fa-lungs',
+        color: 'text-teal-400 bg-teal-500/10'
+      },
+      {
+        id: 'review',
+        title: 'Review Matkul (Aturan 2 Menit)',
+        desc: 'Minimal buka buku atau PDF materi hari ini.',
+        icon: 'fa-book-open',
+        color: 'text-indigo-400 bg-indigo-500/10'
+      },
+      {
+        id: 'shopeefood',
+        title: 'Part-Time ShopeeFood Driver',
+        desc: 'Target jam kerja seimbang tanpa mengorbankan tidur.',
+        icon: 'fa-motorcycle',
+        color: 'text-orange-400 bg-orange-500/10'
+      }
+    ];
+
+    const SCHEDULES = {
+      Senin: {
+        theme: 'Fokus Awal Pekan: Akademik & Ritme Pagi',
+        items: [
+          { id: 'mon1', time: '04.30 – 05.30', task: 'Bangun Subuh, Sholat & Minum Air', cat: 'Pagi' },
+          { id: 'mon2', time: '05.30 – 06.15', task: 'Olahraga Ringan / Jogging Santai', cat: 'Kesehatan' },
+          { id: 'mon3', time: '07.30 – 14.00', task: 'Kuliah & Catat Poin Penting', cat: 'Akademik' },
+          { id: 'mon4', time: '16.00 – 20.00', task: 'Narik ShopeeFood (Jam Ramai Sore-Malam)', cat: 'Kerja' },
+          { id: 'mon5', time: '20.30 – 21.15', task: 'Review Materi Kuliah (Minimal 2 Menit)', cat: 'Akademik' },
+          { id: 'mon6', time: '21.15 – 22.00', task: 'Istirahat / Main Game Terkontrol', cat: 'Istirahat' },
+          { id: 'mon7', time: '22.00', task: 'Tidur Tepat Waktu', cat: 'Kesehatan' }
+        ]
+      },
+      Selasa: {
+        theme: 'Konsistensi Harian & Peregangan Tubuh',
+        items: [
+          { id: 'tue1', time: '04.30 – 05.30', task: 'Bangun Subuh, Sholat & Persiapan', cat: 'Pagi' },
+          { id: 'tue2', time: '05.30 – 06.00', task: 'Workout Ringan di Kamar (15-20 mnt)', cat: 'Kesehatan' },
+          { id: 'tue3', time: '07.30 – 14.00', task: 'Kuliah & Diskusi Kelompok', cat: 'Akademik' },
+          { id: 'tue4', time: '16.00 – 20.00', task: 'Narik ShopeeFood (Sore-Malam)', cat: 'Kerja' },
+          { id: 'tue5', time: '20.30 – 21.15', task: 'Ulas Catatan Matkul Hari Ini', cat: 'Akademik' },
+          { id: 'tue6', time: '21.15 – 22.00', task: 'Santai Tanpa Begadang', cat: 'Istirahat' },
+          { id: 'tue7', time: '22.00', task: 'Tidur Tepat Waktu', cat: 'Kesehatan' }
+        ]
+      },
+      Rabu: {
+        theme: 'Pertengahan Pekan: Jaga Energi & Fokus',
+        items: [
+          { id: 'wed1', time: '04.30 – 05.30', task: 'Bangun Subuh & Udara Segar', cat: 'Pagi' },
+          { id: 'wed2', time: '05.30 – 06.15', task: 'Jogging Ringan / Jalan Kaki', cat: 'Kesehatan' },
+          { id: 'wed3', time: '07.30 – 14.00', task: 'Kuliah & Cicil Tugas', cat: 'Akademik' },
+          { id: 'wed4', time: '16.00 – 20.00', task: 'Narik ShopeeFood (Sore-Malam)', cat: 'Kerja' },
+          { id: 'wed5', time: '20.30 – 21.15', task: 'Review Materi Kuliah (Aturan 2 Menit)', cat: 'Akademik' },
+          { id: 'wed6', time: '21.15 – 22.00', task: 'Main Game Maksimal 45 Menit', cat: 'Istirahat' },
+          { id: 'wed7', time: '22.00', task: 'Tidur Tepat Waktu', cat: 'Kesehatan' }
+        ]
+      },
+      Kamis: {
+        theme: 'Disiplin Tanpa Menunggu Mood',
+        items: [
+          { id: 'thu1', time: '04.30 – 05.30', task: 'Bangun Subuh & Persiapan Pagi', cat: 'Pagi' },
+          { id: 'thu2', time: '05.30 – 06.00', task: 'Workout / Peregangan 15 Menit', cat: 'Kesehatan' },
+          { id: 'thu3', time: '07.30 – 14.00', task: 'Kuliah & Cek Tenggat Tugas', cat: 'Akademik' },
+          { id: 'thu4', time: '16.00 – 20.00', task: 'Narik ShopeeFood (Sore-Malam)', cat: 'Kerja' },
+          { id: 'thu5', time: '20.30 – 21.15', task: 'Ulas Materi Sulit Perlahan', cat: 'Akademik' },
+          { id: 'thu6', time: '21.15 – 22.00', task: 'Istirahat & Kurangi Layar HP', cat: 'Istirahat' },
+          { id: 'thu7', time: '22.00', task: 'Tidur Tepat Waktu', cat: 'Kesehatan' }
+        ]
+      },
+      Jumat: {
+        theme: 'Evaluasi Kecil & Rangkuman Mingguan',
+        items: [
+          { id: 'fri1', time: '04.30 – 05.30', task: 'Bangun Subuh & Bersiap', cat: 'Pagi' },
+          { id: 'fri2', time: '05.30 – 06.15', task: 'Jogging Ringan / Jalan Pagi', cat: 'Kesehatan' },
+          { id: 'fri3', time: '07.30 – 13.30', task: 'Kuliah & Sholat Jumat', cat: 'Akademik' },
+          { id: 'fri4', time: '16.00 – 20.00', task: 'Narik ShopeeFood (Jam Ramai)', cat: 'Kerja' },
+          { id: 'fri5', time: '20.30 – 21.15', task: 'Rangkum Catatan Kuliah Minggu Ini', cat: 'Akademik' },
+          { id: 'fri6', time: '21.15 – 22.00', task: 'Santai & Evaluasi Rokok Mingguan', cat: 'Istirahat' },
+          { id: 'fri7', time: '22.00', task: 'Tidur Tepat Waktu', cat: 'Kesehatan' }
+        ]
+      },
+      Sabtu: {
+        theme: 'Produktif Akhir Pekan & Hiburan Terkontrol',
+        items: [
+          { id: 'sat1', time: '04.30 – 06.00', task: 'Bangun Subuh & Jalan Pagi Santai', cat: 'Pagi' },
+          { id: 'sat2', time: '09.00 – 13.00', task: 'Narik ShopeeFood (Jam Makan Siang)', cat: 'Kerja' },
+          { id: 'sat3', time: '13.00 – 16.00', task: 'Istirahat Siang & Makan Teratur', cat: 'Istirahat' },
+          { id: 'sat4', time: '16.00 – 20.00', task: 'Narik ShopeeFood (Jam Ramai Malam)', cat: 'Kerja' },
+          { id: 'sat5', time: '20.30 – 22.30', task: 'Waktu Main Game (Maksimal 2 Jam)', cat: 'Istirahat' },
+          { id: 'sat6', time: '22.30', task: 'Istirahat Malam', cat: 'Kesehatan' }
+        ]
+      },
+      Minggu: {
+        theme: 'Pemulihan Energi & Siap Hadapi Senin',
+        items: [
+          { id: 'sun1', time: '04.30 – 07.00', task: 'Bangun Subuh & Olahraga Santai', cat: 'Pagi' },
+          { id: 'sun2', time: '09.00 – 15.00', task: 'Istirahat Total, Keluarga & Hobi', cat: 'Istirahat' },
+          { id: 'sun3', time: '16.00 – 17.30', task: 'Evaluasi Diri & Progres Mingguan', cat: 'Refleksi' },
+          { id: 'sun4', time: '19.00 – 20.30', task: 'Rapikan Jadwal & Materi untuk Senin', cat: 'Akademik' },
+          { id: 'sun5', time: '21.30', task: 'Tidur Lebih Awal untuk Mulai Senin Segar', cat: 'Kesehatan' }
+        ]
+      }
+    };
+
+    const QUOTES = [
+      "Perubahan besar tidak lahir dari motivasi sesaat, melainkan dari disiplin kecil yang diulang saat malas datang.",
+      "Satu jam mengulas kuliah dan satu langkah menjauhi rokok hari ini adalah hadiah untuk dirimu sendiri di masa depan.",
+      "Otakmu tidak membenci perubahan, ia hanya kewalahan dengan perubahan yang terlalu besar. Mulai dari 2 menit saja.",
+      "Tidak ada hari yang benar-benar gagal selama kamu masih mau kembali mencoba esok Subuh.",
+      "Game dan rokok memberi senang sesaat, tapi konsistensi kecil memberi ketenangan jangka panjang.",
+      "Kamu tidak perlu menjadi sempurna minggu ini. Cukup jadi sedikit lebih baik dari minggu lalu.",
+      "Jika lelah, istirahatlah. Bukan menyerah dan kembali ke kebiasaan lama."
+    ];
+
+    // --- STATE & LOCAL STORAGE ---
+    const STORAGE_KEY = 'transformasi_sem4_state_v1';
+
+    let state = {
+      activeDay: 'Senin',
+      habits: {},          // { subuh: true, ... }
+      scheduleDone: {},    // { mon1: true, ... }
+      smokeCount: 0,
+      quoteIndex: 0
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+        } else {
+          // Deteksi hari ini secara otomatis
+          const dayMap = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+          state.activeDay = dayMap[new Date().getDay()] || 'Senin';
+        }
+      } catch (e) {
+        console.error('Gagal memuat state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Gagal menyimpan state:', e);
+      }
+    }
+
+    // --- RENDER FUNCTIONS ---
+    function renderHabits() {
+      const container = document.getElementById('habit-list');
+      container.innerHTML = HABITS.map(habit => {
+        const isChecked = !!state.habits[habit.id];
+        return `
+          <label class="flex items-start gap-3.5 p-3.5 rounded-2xl border transition cursor-pointer select-none ${
+            isChecked
+              ? 'bg-emerald-950/25 border-emerald-500/40'
+              : 'bg-slate-950/50 border-slate-800 hover:border-slate-700'
+          }">
+            <input type="checkbox"
+              class="mt-1 w-5 h-5 rounded-md border-slate-600 bg-slate-800 accent-emerald-500 cursor-pointer shrink-0"
+              ${isChecked ? 'checked' : ''}
+              onchange="toggleHabit('${habit.id}')">
+            <div class="w-9 h-9 rounded-xl ${habit.color} flex items-center justify-center shrink-0">
+              <i class="fa-solid ${habit.icon}"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-semibold ${isChecked ? 'text-emerald-300 line-through opacity-80' : 'text-white'}">${habit.title}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${habit.desc}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function renderDayTabs() {
+      const container = document.getElementById('day-tabs');
+      container.innerHTML = DAYS.map(day => {
+        const isActive = state.activeDay === day;
+        return `
+          <button onclick="selectDay('${day}')"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition cursor-pointer shrink-0 ${
+              isActive
+                ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
+                : 'bg-slate-800/70 text-slate-300 hover:bg-slate-800 hover:text-white border border-slate-700/60'
+            }">
+            ${day}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getCategoryBadge(cat) {
+      const styles = {
+        'Pagi': 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+        'Kesehatan': 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+        'Akademik': 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20',
+        'Kerja': 'bg-orange-500/10 text-orange-300 border-orange-500/20',
+        'Istirahat': 'bg-slate-700/50 text-slate-300 border-slate-600/40',
+        'Refleksi': 'bg-teal-500/10 text-teal-300 border-teal-500/20'
+      };
+      return styles[cat] || 'bg-slate-800 text-slate-300 border-slate-700';
+    }
+
+    function renderSchedule() {
+      const dayData = SCHEDULES[state.activeDay];
+      document.getElementById('current-day-label').textContent = state.activeDay;
+      document.getElementById('day-theme').textContent = dayData.theme;
+
+      const list = document.getElementById('schedule-list');
+      let doneCount = 0;
+
+      list.innerHTML = dayData.items.map(item => {
+        const isDone = !!state.scheduleDone[item.id];
+        if (isDone) doneCount++;
+        return `
+          <label class="flex items-center gap-4 p-4 rounded-2xl border transition cursor-pointer select-none ${
+            isDone
+              ? 'bg-emerald-950/20 border-emerald-500/30'
+              : 'bg-slate-950/50 border-slate-800 hover:border-slate-700'
+          }">
+            <input type="checkbox"
+              class="w-5 h-5 rounded-md border-slate-600 bg-slate-800 accent-emerald-500 cursor-pointer shrink-0"
+              ${isDone ? 'checked' : ''}
+              onchange="toggleSchedule('${item.id}')">
+            <div class="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-mono font-semibold text-amber-400/90 mb-0.5">${item.time}</p>
+                <p class="text-sm font-medium ${isDone ? 'text-emerald-300 line-through opacity-75' : 'text-slate-100'}">${item.task}</p>
+              </div>
+              <span class="self-start sm:self-center text-[11px] font-medium px-2.5 py-1 rounded-full border shrink-0 ${getCategoryBadge(item.cat)}">
+                ${item.cat}
+              </span>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      document.getElementById('day-progress-pill').textContent = `${doneCount}/${dayData.items.length} selesai`;
+    }
+
+    function renderSmokeWidget() {
+      const count = state.smokeCount;
+      document.getElementById('smoke-count').textContent = count;
+
+      const statusEl = document.getElementById('smoke-status');
+      const savedEl = document.getElementById('smoke-saved');
+
+      // Estimasi harga rokok per batang ~Rp2.000, asumsi baseline sebelumnya 12 batang/hari
+      const baseline = 12;
+      const savedBatang = Math.max(0, baseline - count);
+      const savedRp = savedBatang * 2000;
+      savedEl.textContent = `Rp${savedRp.toLocaleString('id-ID')}`;
+
+      if (count === 0) {
+        statusEl.textContent = 'Luar biasa! Belum merokok hari ini.';
+        statusEl.className = 'font-medium text-emerald-400';
+      } else if (count <= 4) {
+        statusEl.textContent = 'Bagus, jauh berkurang. Tahan terus!';
+        statusEl.className = 'font-medium text-teal-400';
+      } else if (count <= 8) {
+        statusEl.textContent = 'Mulai naik. Coba tunda 15 menit & minum air.';
+        statusEl.className = 'font-medium text-amber-400';
+      } else {
+        statusEl.textContent = 'Waspada batas harian. Yuk alihkan sejenak.';
+        statusEl.className = 'font-medium text-rose-400';
+      }
+    }
+
+    function renderQuote() {
+      document.getElementById('quote-text').textContent = `"${QUOTES[state.quoteIndex]}"`;
+      document.getElementById('quote-counter').textContent = `${state.quoteIndex + 1} / ${QUOTES.length}`;
+    }
+
+    function updateProgressBar() {
+      const dayItems = SCHEDULES[state.activeDay].items;
+      const total = HABITS.length + dayItems.length;
+
+      let completed = HABITS.filter(h => state.habits[h.id]).length;
+      completed += dayItems.filter(i => state.scheduleDone[i.id]).length;
+
+      const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('completed-count').textContent = completed;
+      document.getElementById('total-count').textContent = total;
+      document.getElementById('progress-percentage').textContent = `${percent}%`;
+      document.getElementById('progress-bar').style.width = `${percent}%`;
+
+      const msgEl = document.getElementById('progress-message');
+      if (percent === 0) {
+        msgEl.textContent = 'Mulai dari satu centang kecil. Aturan 2 menit akan membantumu bergerak.';
+      } else if (percent < 40) {
+        msgEl.textContent = 'Langkah awal yang bagus! Momentum sudah terbentuk, lanjutkan pelan-pelan.';
+      } else if (percent < 80) {
+        msgEl.textContent = 'Mantap! Kamu sudah jauh lebih produktif dari sebelumnya.';
+      } else if (percent < 100) {
+        msgEl.textContent = 'Hampir selesai! Tinggal sedikit lagi menuju hari yang sempurna.';
+      } else {
+        msgEl.textContent = 'Luar biasa! Semua target hari ini tercapai. Jangan lupa tidur tepat waktu!';
+      }
+    }
+
+    function renderAll() {
+      renderHabits();
+      renderDayTabs();
+      renderSchedule();
+      renderSmokeWidget();
+      renderQuote();
+      updateProgressBar();
+    }
+
+    // --- INTERACTION HANDLERS ---
+    function toggleHabit(id) {
+      state.habits[id] = !state.habits[id];
+      saveState();
+      renderHabits();
+      updateProgressBar();
+    }
+
+    function toggleSchedule(id) {
+      state.scheduleDone[id] = !state.scheduleDone[id];
+      saveState();
+      renderSchedule();
+      updateProgressBar();
+    }
+
+    function selectDay(day) {
+      state.activeDay = day;
+      saveState();
+      renderDayTabs();
+      renderSchedule();
+      updateProgressBar();
+    }
+
+    function updateSmokeCount(delta) {
+      state.smokeCount = Math.max(0, state.smokeCount + delta);
+      saveState();
+      renderSmokeWidget();
+    }
+
+    function nextQuote() {
+      state.quoteIndex = (state.quoteIndex + 1) % QUOTES.length;
+      saveState();
+      renderQuote();
+    }
+
+    // --- MODAL & RESET LOGIC ---
+    let pendingResetType = null;
+
+    function openResetModal(type) {
+      pendingResetType = type;
+      const modal = document.getElementById('reset-modal');
+      const title = document.getElementById('modal-title');
+      const desc = document.getElementById('modal-desc');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+
+      if (type === 'daily') {
+        title.textContent = `Reset Progres ${state.activeDay}?`;
+        desc.textContent = 'Semua centang 5 Pilar Kebiasaan, hitungan rokok, dan jadwal hari ini akan direset menjadi 0.';
+        confirmBtn.className = 'px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold transition cursor-pointer';
+      } else {
+        title.textContent = 'Reset Semua Progres Mingguan?';
+        desc.textContent = 'Seluruh centang jadwal dari Senin hingga Minggu serta kebiasaan harian akan dihapus.';
+        confirmBtn.className = 'px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-sm font-bold transition cursor-pointer';
+      }
+
+      confirmBtn.onclick = executeReset;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingResetType = null;
+    }
+
+    function executeReset() {
+      if (pendingResetType === 'daily') {
+        state.habits = {};
+        state.smokeCount = 0;
+        const dayItems = SCHEDULES[state.activeDay].items;
+        dayItems.forEach(item => {
+          delete state.scheduleDone[item.id];
+        });
+        showToast(`Progres ${state.activeDay} telah direset.`);
+      } else if (pendingResetType === 'weekly') {
+        state.habits = {};
+        state.scheduleDone = {};
+        state.smokeCount = 0;
+        showToast('Seluruh progres mingguan telah direset.');
+      }
+      saveState();
+      renderAll();
+      closeResetModal();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2800);
+    }
+
+    // --- INIT ---
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
